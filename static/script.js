@@ -452,7 +452,7 @@ async function updateCaffeine() {
 
     // 2. FETCH CALCULATION FROM PYTHON
     try {
-        const response = await fetch('http://127.0.0.1:5000/calculate_caffeine', {
+        const response = await fetch('/calculate_caffeine', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ drinks: drinks, profile: cafProfile })
@@ -612,7 +612,7 @@ async function renderStability() {
 
     try {
         // 2. Try Python Backend (localhost:5000)
-        const response = await fetch('http://127.0.0.1:5000/calculate_stability', {
+        const response = await fetch('/calculate_stability', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload)

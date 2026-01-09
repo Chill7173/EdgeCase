@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EdgeCase: Calculated Survival</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo" onclick="switchTab('home')">Edge<span>Case</span></div>
+        <div class="date-display" id="dateDisplay"></div>
+        <div class="nav-links">
+            <button class="tab-btn" onclick="switchTab('home')"><i class="fas fa-home"></i></button>
+            <button class="tab-btn" onclick="switchTab('attendance')">Attendance</button>
+            <button class="tab-btn" onclick="switchTab('holiday')">Holiday</button>
+            <button class="tab-btn" onclick="switchTab('caffeine')">Caffeine</button>
+            <button class="tab-btn" onclick="switchTab('stability')">Stability</button>
+            <button class="help-btn" onclick="toggleModal('helpModal', true)">?</button>
+        </div>
+    </nav>
+
+    <div id="helpModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="toggleModal('helpModal', false)">&times;</span>
+            <h2 class="modal-h2">User Manual</h2>
+            
+            <p class="modal-p"><strong style="color:var(--primary)">1. Attendance Manager:</strong></p>
+            <ul style="margin-left: 20px; color: #cbd5e1; margin-bottom: 15px;">
+                <li><strong>Setup:</strong> Enter subject name, total classes held, and classes attended.</li>
+                <li><strong>The Matrix:</strong> Check the box for days you have that class, then select how many hours (1-4). This is critical for the "Recover By" prediction date.</li>
+                <li><strong class="text-green">Green Card:</strong> You are safe. "Safe Bunks" tells you how many you can skip.</li>
+                <li><strong class="text-red">Red Card:</strong> You are in danger. The app predicts exactly what date you will be safe again if you attend every class.</li>
+            </ul>
+
+            <p class="modal-p"><strong style="color:var(--primary)">2. Holiday Planner:</strong></p>
+            <ul style="margin-left: 20px; color: #cbd5e1; margin-bottom: 15px;">
+                <li><strong>The Goal:</strong> See if taking a holiday will ruin your attendance.</li>
+                <li><strong>How it works:</strong> Select dates on the calendar. The system calculates how many classes you will <em>gain</em> between now and the holiday to build a buffer.</li>
+                <li><strong>Impact Report:</strong> It calculates your Projected % after the holiday.</li>
+            </ul>
+
+            <p class="modal-p"><strong style="color:var(--primary)">3. Caffeine Tracker:</strong></p>
+            <ul style="margin-left: 20px; color: #cbd5e1; margin-bottom: 15px;">
+                <li><strong>Half-Life:</strong> Caffeine stays in your system for ~5.7 hours. The curve shows your blood levels.</li>
+                <li><strong>Sleep Safe:</strong> Try to get below 50mg before sleeping to avoid insomnia.</li>
+                <li><strong>Calibration:</strong> Use the "Calibrate" button to adjust the math if you smoke (faster decay) or are on meds/sick (slower decay).</li>
+            </ul>
+
+            <p class="modal-p"><strong style="color:var(--primary)">4. Stability Scanner:</strong></p>
+            <ul style="margin-left: 20px; color: #cbd5e1; margin-bottom: 15px;">
+                <li>Calculates a "Vector of Chaos" ($A^2 + B^2 = C^2$).</li>
+                <li>Combines your <strong>Caffeine Stress</strong> and <strong>Attendance Danger</strong> into one final Stability Score.</li>
+            </ul>
+
+            <div class="modal-note">
+                <i class="fas fa-shield-alt"></i> <strong>Privacy:</strong> Data stored locally. No servers.
+            </div>
+        </div>
+    </div>
+
+    <div id="surveyModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="toggleModal('surveyModal', false)">&times;</span>
+            <h2 style="color:var(--primary); margin-bottom:10px">Biological Calibration</h2>
+            <p style="color:#cbd5e1; margin-bottom:20px; font-size:0.9rem">Adjust the math for your specific liver metabolism.</p>
+            
+            <div class="survey-option">
+                <label for="surSmoker">Do you smoke cigarettes/vape?</label>
+                <input type="checkbox" id="surSmoker">
+            </div>
+            <div class="survey-option">
+                <label for="surMeds">Are you on Antibiotics or Birth Control?</label>
+                <input type="checkbox" id="surMeds">
+            </div>
+            <div class="survey-option">
+                <label for="surSick">Are you currently sick (flu/fever)?</label>
+                <input type="checkbox" id="surSick">
+            </div>
+            
+            <div style="background:var(--input-bg); padding:15px; border-radius:8px; border:1px solid #475569; margin-bottom:20px;">
+                <label style="display:block; margin-bottom:5px; color:#cbd5e1;">How does coffee usually affect you?</label>
+                <select id="surSens" class="survey-select">
+                    <option value="normal">Normal effect</option>
+                    <option value="high">I get jittery/anxious easily (Slow Metab)</option>
+                    <option value="low">I can sleep right after (Fast Metab)</option>
+                </select>
+            </div>
+
+            <div style="display: flex; gap: 10px; margin-top: 20px;">
+                <button onclick="saveSurvey()">Save Profile</button>
+                <button style="background:transparent; border:1px solid var(--danger); color:var(--danger)" onclick="resetSurvey()">Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+
+        <section id="home" class="tab-content active-tab">
+            <div class="hero-section">
+                <h1 class="hero-title">EdgeCase</h1>
+                <p class="hero-desc">
+                    Calculated survival for the modern student. Manage your attendance margins, predict safe bunks, and track your caffeine half-life to avoid the crash. Living on the edge has never been this precise.
+                </p>
+                <button class="hero-btn" onclick="switchTab('attendance')">Initialize System</button>
+                <br>
+                <div class="crew-credit">Created by Caffeine Crew</div>
+            </div>
+        </section>
+
+        <section id="attendance" class="tab-content">
+            <div class="section-header">
+                <h3 style="color:var(--text-muted); font-size:1.1rem;">Attendance Manager</h3>
+                <button class="reset-link" onclick="resetAttendance()"><i class="fas fa-trash"></i> Clear All Data</button>
+            </div>
+
+            <div class="card" id="inputCard">
+                <h3 id="formTitle">Add Subject Strategy</h3>
+                <div class="input-row">
+                    <input type="text" id="subjectName" placeholder="Subject Name">
+                    <input type="number" id="totalClasses" placeholder="Total Classes Held">
+                    <input type="number" id="attendedClasses" placeholder="Attended So Far">
+                </div>
+                
+                <div class="schedule-wrapper">
+                    <span class="schedule-label">Weekly Schedule (Check days & select hours)</span>
+                    <div class="schedule-grid" id="dayMatrix"></div>
+                </div>
+                
+                <input type="number" id="targetPercentage" placeholder="Target % (Default 75)" value="75" style="margin-bottom: 10px;">
+                
+                <div class="action-row">
+                    <button id="mainBtn" onclick="processSubject()">Add Tracker</button>
+                    <button id="cancelBtn" class="cancel-btn" onclick="cancelEdit()">Cancel</button>
+                </div>
+            </div>
+
+            <div id="subjectGrid" class="grid-container"></div>
+        </section>
+
+        <section id="holiday" class="tab-content">
+            <div class="section-header">
+                <h3 style="color:var(--text-muted); font-size:1.1rem;">Holiday Planner</h3>
+                <button class="reset-link" onclick="clearHolidays()"><i class="fas fa-undo"></i> Clear Selection</button>
+            </div>
+
+            <div class="card">
+                <div class="calendar-controls">
+                    <select id="calMonth" onchange="renderCalendar()">
+                        <option value="0">January</option><option value="1">February</option>
+                        <option value="2">March</option><option value="3">April</option>
+                        <option value="4">May</option><option value="5">June</option>
+                        <option value="6">July</option><option value="7">August</option>
+                        <option value="8">September</option><option value="9">October</option>
+                        <option value="10">November</option><option value="11">December</option>
+                    </select>
+                    <select id="calYear" onchange="renderCalendar()">
+                        </select>
+                </div>
+
+                <div class="calendar-wrapper" id="calendarGrid">
+                    </div>
+            </div>
+
+            <div id="impactDanger" class="impact-section"></div>
+
+            <div id="impactSafe" class="impact-section"></div>
+            
+            <div id="impactEmpty" style="margin-top:20px; text-align:center; color:#64748b; font-style:italic;">
+                Select dates above to see impact report...
+            </div>
+        </section>
+
+        <section id="caffeine" class="tab-content">
+            <div class="section-header">
+                <h3 style="color:var(--text-muted); font-size:1.1rem;">Caffeine Tracker</h3>
+                <div style="display:flex; gap:15px;">
+                    <button class="reset-link" style="color:var(--primary)" onclick="toggleModal('surveyModal', true)"><i class="fas fa-vial"></i> Calibrate</button>
+                    <button class="reset-link" onclick="resetCaffeine()"><i class="fas fa-trash"></i> Clear History</button>
+                </div>
+            </div>
+
+            <div id="sickBanner" class="sick-banner">
+                <i class="fas fa-exclamation-triangle"></i>
+                <strong>Recovery Mode Active:</strong> Metabolism suppressed. Drink more water.
+            </div>
+
+            <div class="dashboard-split">
+                <div class="card">
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <span style="font-size:0.8rem; color:#94a3b8;">CURRENT BLOOD LEVEL</span>
+                        <h1 id="currentLevel" style="color:var(--primary);">0 mg</h1>
+                        <span id="sleepTime" style="font-size:0.9rem;">Safe to sleep</span>
+                        <div id="waterGoal" style="margin-top:5px; font-size:0.85rem; color:#60a5fa; display:none;">
+                            💧 Water Goal: 0ml
+                        </div>
+                    </div>
+                    
+                    <div class="drink-buttons">
+                        <button class="drink-btn" onclick="addDrink(95, 'Coffee', 240)">
+                            <strong>☕ Coffee</strong><span>95mg / 240ml</span>
+                        </button>
+                        <button class="drink-btn" onclick="addDrink(80, 'Red Bull', 250)">
+                            <strong>⚡ Red Bull</strong><span>80mg / 250ml</span>
+                        </button>
+                        <button class="drink-btn" onclick="addDrink(160, 'Monster', 500)">
+                            <strong>👹 Monster</strong><span>160mg / 500ml</span>
+                        </button>
+                        <button class="drink-btn" onclick="addDrink(34, 'Coke', 330)">
+                            <strong>🥤 Coke</strong><span>34mg / 330ml</span>
+                        </button>
+                    </div>
+
+                    <div class="custom-caffeine-row">
+                        <input type="text" id="custDrinkName" placeholder="Name">
+                        <div class="unit-input-wrapper">
+                            <input type="number" id="custDrinkMl" placeholder="Vol">
+                            <span class="unit-label">ml</span>
+                        </div>
+                        <div class="unit-input-wrapper">
+                            <input type="number" id="custDrinkPct" placeholder="Conc">
+                            <span class="unit-label">%</span>
+                        </div>
+                        <button onclick="addCustomDrink()">Add</button>
+                    </div>
+
+                    <div id="historyList" class="history-list"></div>
+                </div>
+                <div class="card">
+                    <canvas id="caffeineChart" style="height: 300px; width: 100%;"></canvas>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:20px;">
+                <h3 style="color:var(--text-muted); font-size:1rem;">Your Metabolism Profile</h3>
+                <table class="info-table">
+                    <thead><tr><th>Factor</th><th>Effect</th></tr></thead>
+                    <tbody id="metaTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="stability" class="tab-content">
+            <div class="section-header">
+                <h3 style="color:var(--text-muted); font-size:1.1rem;">Stability Scanner</h3>
+                <span id="stabDate" style="color:#94a3b8; font-size:0.9rem;"></span>
+            </div>
+
+            <div class="card" style="text-align:center;">
+                <h2 style="color:white; margin-bottom:2rem;">System Instability Score</h2>
+                
+                <div class="score-circle-container">
+                    <div class="score-circle" id="scoreCircle">
+                        <div class="score-val" id="finalStabScore">0%</div>
+                        <div class="score-label">Load</div>
+                    </div>
+                </div>
+
+                <h3 id="systemStatus" style="font-weight:300; letter-spacing:2px; margin-bottom:2rem; color:var(--success);">SYSTEM STABLE</h3>
+
+                <div class="vector-grid">
+                    <div class="vector-card">
+                        <i class="fas fa-mug-hot vector-icon" style="color:var(--warning)"></i>
+                        <span class="vector-title">Chemical Stress (A)</span>
+                        <span class="vector-val" id="stabA">0</span>
+                    </div>
+                    <div class="vector-card">
+                        <i class="fas fa-book-dead vector-icon" style="color:var(--danger)"></i>
+                        <span class="vector-title">Academic Drag (B)</span>
+                        <span class="vector-val" id="stabB">0</span>
+                    </div>
+                </div>
+
+                <div style="margin-top:2rem; color:#64748b; font-family:monospace; font-size:0.9rem;">
+                    Vector Calculation: √(<span id="mathA">0</span>² + <span id="mathB">0</span>²) = Total Instability
+                </div>
+
+                <div class="diagnostic-box" id="diagnosticBox" style="display:none;">
+                    <span class="diagnostic-title" id="diagTitle">Diagnostic Report</span>
+                    <p class="diagnostic-text" id="diagText"></p>
+                    <p class="diagnostic-tip" id="diagTip"></p>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

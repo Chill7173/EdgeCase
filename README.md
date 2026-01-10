@@ -49,7 +49,7 @@ Installation / Setup
 [To build and run the project manually from source:]
 
 Clone the Repository:
-git clone https://github.com/YOUR_USERNAME/EdgeCase.git
+git clone https://github.com/Chill7173/EdgeCase.git
 cd EdgeCase
 
 Install Dependencies: 
